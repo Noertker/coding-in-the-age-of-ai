@@ -78,16 +78,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
 
-          <button type="button" className="profile-chip" onClick={onOpenPersonalize}>
+          <button
+            type="button"
+            className={`profile-chip ${profile.appName.trim() ? '' : 'needs-setup'}`}
+            onClick={onOpenPersonalize}
+          >
             <div className="profile-chip-meta">
               <span className="profile-chip-label">
                 Project Brief &middot; {profile.agent === 'Any AI Coding Agent' ? 'Any Agent' : profile.agent}
               </span>
               <span className="profile-chip-value">
-                {profile.appName.trim() || 'Click to personalize prompts'}
+                {profile.appName.trim() || 'Set your app & agent'}
               </span>
             </div>
-            <SlidersHorizontal size={15} color="#57534e" />
+            {profile.appName.trim() ? (
+              <SlidersHorizontal size={15} color="#57534e" />
+            ) : (
+              <span className="profile-setup-pill">Set up</span>
+            )}
           </button>
         </div>
 

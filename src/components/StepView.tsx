@@ -43,30 +43,45 @@ export const StepView: React.FC<StepViewProps> = ({
   const doneCount = step.checklist.filter((c) => checkedItems[c.id]).length;
   const totalCount = step.checklist.length;
   const allDone = doneCount === totalCount && totalCount > 0;
+  const isPersonalized = Boolean(profile.appName.trim());
 
   return (
     <div className="step-container">
       {/* Personalization Banner */}
-      <div className="personalize-banner">
+      <div className={`personalize-banner ${isPersonalized ? 'personalized' : 'unpersonalized'}`}>
         <div className="personalize-banner-info">
           <div className="personalize-icon">
-            <SlidersHorizontal size={17} />
+            <SlidersHorizontal size={18} />
           </div>
           <div>
+            {!isPersonalized && (
+              <div className="personalize-badge">Start Here &middot; Takes 30 Seconds</div>
+            )}
             <div className="personalize-banner-title">
-              {profile.appName.trim()
+              {isPersonalized
                 ? `Customizing prompts for "${profile.appName.trim()}"`
-                : 'Personalize all prompts for your app'}
+                : 'Personalize every prompt in this playbook for your app'}
             </div>
             <div className="personalize-banner-sub">
-              {profile.appName.trim()
+              {isPersonalized
                 ? `Agent: ${profile.agent} — click edit anytime to update your brief.`
-                : 'Add your app name & 1-sentence idea once so every prompt below is ready to paste.'}
+                : 'Add your app name, 1-sentence idea, and AI agent once — all 11 steps update automatically.'}
             </div>
           </div>
         </div>
-        <button type="button" className="btn-secondary" onClick={onOpenPersonalize}>
-          {profile.appName.trim() ? 'Edit Brief' : 'Personalize Prompts'}
+        <button
+          type="button"
+          className={isPersonalized ? 'btn-secondary' : 'btn-banner-cta'}
+          onClick={onOpenPersonalize}
+        >
+          {isPersonalized ? (
+            'Edit Brief'
+          ) : (
+            <>
+              Personalize Prompts
+              <ArrowRight size={15} />
+            </>
+          )}
         </button>
       </div>
 
