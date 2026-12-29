@@ -34,7 +34,7 @@ export const COURSE_STEPS: CourseStep[] = [
       'You do not need to learn programming syntax. You need the ~10% of systems thinking, DevOps discipline, and risk management that lets you lead an AI engineering team.',
     readTime: '4 min read',
     pmPrinciple:
-      'At Meta, great Technical Program Managers never write or review every line of code. They succeed by setting clear specs, sequencing milestones, enforcing independent reviews and release gates, and keeping humans in control of irreversible actions. Managing AI coding agents works the exact same way.',
+      'Professional Technical Program Managers (TPMs) rarely write or review every line of code. They succeed by setting clear specs, sequencing milestones, enforcing independent reviews and release gates, and keeping humans in control of irreversible actions. Managing AI coding agents works the exact same way.',
     sections: [
       {
         heading: 'Why This Playbook Exists',
