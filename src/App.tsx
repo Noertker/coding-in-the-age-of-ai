@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Menu } from 'lucide-react';
-import { COURSE_STEPS } from './data/courseSteps';
+import { AGENT_OPTIONS, COURSE_STEPS } from './data/courseSteps';
 import { PersonalizeModal } from './components/PersonalizeModal';
 import { Sidebar } from './components/Sidebar';
 import { StepView } from './components/StepView';
-import { ProjectProfile } from './types';
+import { AgentOption, ProjectProfile } from './types';
 
 const STORAGE_KEYS = {
   step: 'ciai_active_step_v1',
@@ -78,6 +78,64 @@ export const App: React.FC = () => {
     setSentPrompts((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleExportProgress = () => {
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      activeStepIndex,
+      checkedItems,
+      sentPrompts,
+      profile,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'coding-in-the-age-of-ai-progress.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportProgress = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (typeof parsed !== 'object' || parsed === null) {
+          throw new Error('Invalid format');
+        }
+        if (
+          typeof parsed.activeStepIndex === 'number' &&
+          parsed.activeStepIndex >= 0 &&
+          parsed.activeStepIndex < COURSE_STEPS.length
+        ) {
+          setActiveStepIndex(parsed.activeStepIndex);
+        }
+        if (parsed.checkedItems && typeof parsed.checkedItems === 'object') {
+          setCheckedItems(parsed.checkedItems);
+        }
+        if (parsed.sentPrompts && typeof parsed.sentPrompts === 'object') {
+          setSentPrompts(parsed.sentPrompts);
+        }
+        if (parsed.profile && typeof parsed.profile === 'object') {
+          const agent: AgentOption = AGENT_OPTIONS.includes(parsed.profile.agent)
+            ? parsed.profile.agent
+            : 'Any AI Coding Agent';
+          setProfile({
+            appName: typeof parsed.profile.appName === 'string' ? parsed.profile.appName : '',
+            appIdea: typeof parsed.profile.appIdea === 'string' ? parsed.profile.appIdea : '',
+            agent,
+          });
+        }
+      } catch {
+        window.alert('Could not import that file—please select a JSON file exported from this playbook.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const handleResetProgress = () => {
     if (window.confirm('Reset all checked items and sent prompts? Your project brief will be kept.')) {
       setCheckedItems({});
@@ -121,6 +179,8 @@ export const App: React.FC = () => {
           setIsMobileMenuOpen(false);
           setIsPersonalizeOpen(true);
         }}
+        onExportProgress={handleExportProgress}
+        onImportProgress={handleImportProgress}
         onResetProgress={handleResetProgress}
       />
 

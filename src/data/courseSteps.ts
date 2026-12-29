@@ -1,5 +1,8 @@
 import { AgentOption, CourseStep } from '../types';
 
+export const PLAYBOOK_LAST_UPDATED = 'December 2026';
+export const PLAYBOOK_STACK_VERSIONS = 'Node LTS (24) · Expo Router · Supabase';
+
 export const AGENT_OPTIONS: AgentOption[] = [
   'Any AI Coding Agent',
   'Google Antigravity',
@@ -9,6 +12,16 @@ export const AGENT_OPTIONS: AgentOption[] = [
   'Windsurf',
   'GitHub Copilot',
 ];
+
+export const AGENT_RULE_FILES: Record<AgentOption, string> = {
+  'Any AI Coding Agent': '`AGENTS.md` (with a one-line `CLAUDE.md` pointer)',
+  'Google Antigravity': '`AGENTS.md` (plus `.agent/rules/` if needed)',
+  Cursor: '`AGENTS.md` and `.cursor/rules/project.mdc`',
+  'Claude Code': '`AGENTS.md` with a one-line `CLAUDE.md` pointer',
+  'OpenAI Codex': '`AGENTS.md`',
+  Windsurf: '`AGENTS.md` and `.windsurfrules`',
+  'GitHub Copilot': '`AGENTS.md` and `.github/copilot-instructions.md`',
+};
 
 export const COURSE_STEPS: CourseStep[] = [
   {
@@ -21,13 +34,13 @@ export const COURSE_STEPS: CourseStep[] = [
       'You do not need to learn programming syntax. You need the ~10% of systems thinking, DevOps discipline, and risk management that lets you lead an AI engineering team.',
     readTime: '4 min read',
     pmPrinciple:
-      'At Meta, great Technical Program Managers never write or review every line of code. They succeed by setting clear specs, sequencing milestones, unblocking dependencies, and enforcing release gates. Managing AI coding agents works the exact same way.',
+      'At Meta, great Technical Program Managers never write or review every line of code. They succeed by setting clear specs, sequencing milestones, enforcing independent reviews and release gates, and keeping humans in control of irreversible actions. Managing AI coding agents works the exact same way.',
     sections: [
       {
         heading: 'Why This Playbook Exists',
         paragraphs: [
           'Over 5 years ago, I dove deep into app development and software architecture. Before that, I built my career as a Technical Program Manager leading large software engineering programs at Meta—and I have worked as a security engineer myself. Along the way, I learned to code hands-on, trained in AWS system architecture, designed IoT research platforms, and deployed apps across all kinds of infrastructures.',
-          'Today, AI coding agents are so capable that I rarely write—or even review—the code line-by-line anymore. Instead, I manage AI agents the exact same way I managed engineering programs, backed by real security-engineering verification habits (like human-readable Authorization Matrices and fault-injected security tests). While AI can coach you through almost anything, you still "don\'t know what you don\'t know." This playbook hands you that missing 10% one step at a time.',
+          'Today, AI coding agents are so capable that I rarely write—or even review—the code line-by-line anymore. Instead, I manage AI agents the exact same way I managed engineering programs, backed by independent agent PR reviews, real security-engineering verification (like human-readable Authorization Matrices and fault-injected security tests), and strict release gates. While AI can coach you through almost anything, you still "don\'t know what you don\'t know." This playbook hands you that missing 10% one step at a time.',
         ],
       },
       {
@@ -44,10 +57,11 @@ export const COURSE_STEPS: CourseStep[] = [
         headers: ['Classic Program Management', 'Managing AI Coding Agents'],
         rows: [
           ['Write a clear PRD & scope', 'Maintain PRODUCT.md with users, core flows, and what "done" means.'],
-          ['Set team standards & guardrails', 'Maintain AGENTS.md with non-negotiable security, architecture, and Git rules.'],
+          ['Set team standards & guardrails', 'Maintain AGENTS.md with ground-truth, security, testing, and Git rules.'],
           ['Break work into small milestones', 'Use Plan Mode first; build and verify one small feature per branch.'],
-          ['Manage external dependencies', 'Unblock GitHub, Supabase, Apple, Google, and payment accounts early.'],
-          ['Enforce release quality gates', 'Use automated checks (TypeScript, tests, Staging QA) instead of reading code.'],
+          ['Independent design/code review', 'Have a second agent (or fresh session) review every PR diff before you merge.'],
+          ['Humans own irreversible launches', 'Agents propose exact commands; YOU run deploys, DB migrations, and store submissions.'],
+          ['Enforce release quality gates', 'Use branch protection, green CI on the exact commit, and real-device Staging QA.'],
         ],
       },
       {
@@ -78,22 +92,23 @@ export const COURSE_STEPS: CourseStep[] = [
       {
         id: 'p0-kickoff',
         label: 'Orientation Prompt — Set Your Coaching Style',
-        whenToUse: 'Paste this at the start of your very first session with your AI coding agent.',
-        template: `I am building a universal mobile (iOS + Android) and web app called "{{appName}}".
+        whenToUse: 'Paste this at the start of your very first session with {{agentName}}.',
+        template: `I am using {{agentName}} to build a universal mobile (iOS + Android) and web app called "{{appName}}".
 Here is what it does: {{appIdea}}
 
 Important context about how we will work together:
 1. Treat me like a Technical Program Manager who does not want to write code by hand, but cares deeply about clean architecture, security, and real production practices.
 2. Always explain architectural decisions and trade-offs in plain English before making big changes.
 3. Never write code until you present a short, numbered plan and I approve it.
-4. Before we build any features, verify that Node.js, Git, and our local development tools are installed on my computer, and tell me in plain English what is missing.`,
+4. Ground truth only: never invent values (timestamps, commit SHAs, test results, version numbers). Report honestly what was skipped, failed, or not verified.
+5. You propose and prepare; I will execute irreversible actions (deploys, staging/production database changes, store submissions, and promotions) using the exact commands you give me.`,
       },
     ],
     checklist: [
       {
         id: 'c0-personalize',
-        text: 'Personalized your App Name and 1-sentence idea at the top of this playbook',
-        why: 'Every prompt in steps 1–9 will automatically fill in your project details.',
+        text: 'Personalized your App Name, 1-sentence idea, and preferred AI agent at the top of this playbook',
+        why: 'Every prompt in steps 1–10 will automatically tailor to your project and agent.',
       },
       {
         id: 'c0-mindset',
@@ -130,14 +145,14 @@ Important context about how we will work together:
         heading: 'The 3 Free One-Time Installs',
         paragraphs: [
           '1. Your Command Center (Pick one): Download free VS Code (code.visualstudio.com) and install the Claude Code and/or Antigravity extensions — OR download an all-in-one AI IDE like Google Antigravity or Cursor. You can install multiple agent extensions inside VS Code and switch between them on the exact same project folder!',
-          '2. The Core Engine (Node.js LTS & Git): Node.js runs your JavaScript/Expo app locally, and Git tracks your code snapshots. Your AI agent can check and help install both in two minutes.',
-          '3. Expo Go on Your Phone: Download the free "Expo Go" app from the Apple App Store or Google Play Store. Make sure your phone and laptop are on the same Wi-Fi network so scanning the QR code opens your live app instantly.',
+          '2. The Core Engine (Node.js Current LTS & Git): Install the current Node.js LTS release (Node 24; older Node 20 has reached end-of-life) and Git. Node runs your JavaScript/Expo app locally, and Git tracks your code snapshots.',
+          '3. Expo Go on Your Phone (To Start): Download the free "Expo Go" app from the Apple App Store or Google Play Store so you can scan the QR code and preview UI right away. Later—once you add native SDKs like RevenueCat, Sentry native, or maps—you will graduate from Expo Go to a custom Expo Development Build (expo-dev-client).',
         ],
       },
       {
         heading: 'A 30-Second Guide to the Built-In Terminal',
         paragraphs: [
-          'You never need to become a terminal wizard—just learn two tiny habits inside VS Code / your IDE: open the terminal pane via the top menu (Terminal → New Terminal, or press Ctrl + `), and know that pressing Ctrl + C stops whatever server is currently running. Let your AI agent run one-off commands, and use your own terminal tab when you want to keep a live preview server (like npx expo start with its QR code) running while you test.',
+          'You never need to become a terminal wizard—just learn two tiny habits inside VS Code / your IDE: open the terminal pane via the top menu (Terminal → New Terminal, or press Ctrl + `), and know that pressing Ctrl + C stops whatever server is currently running. Let your AI agent run safe local checks, and use your own visible terminal tab when you want to keep a live preview server (like npx expo start with its QR code) running while you test—or when running irreversible deploys/migrations yourself.',
         ],
       },
     ],
@@ -175,16 +190,21 @@ Important context about how we will work together:
         detail:
           'Expo Go connects to your laptop over your local Wi-Fi. If your phone is on cellular/5G or a hotel/office guest network that blocks device-to-device traffic, scanning the QR code will time out. Put both on the same Wi-Fi—or ask your agent to run `npx expo start --tunnel`.',
       },
+      {
+        title: 'Know when Expo Go hits its limit',
+        detail:
+          'Expo Go is fantastic for Day-1 previews, but it cannot run custom native modules outside its built-in bundle (such as RevenueCat, Sentry\'s native SDK, or most maps libraries). Plan to switch to an Expo Development Build (`expo-dev-client`) as soon as you add your first native SDK.',
+      },
     ],
     prompts: [
       {
         id: 'p1-local-setup',
         label: 'Inspect My Computer & Verify Local Dev Tools',
-        whenToUse: 'Open your new empty project folder in VS Code (or Antigravity/Cursor), open your AI agent extension, and paste this first.',
-        template: `I just set up my editor on my computer to build "{{appName}}" ({{appIdea}}).
+        whenToUse: 'Open your new empty project folder in VS Code (or {{agentName}}), and paste this first.',
+        template: `I just set up {{agentName}} on my computer to build "{{appName}}" ({{appIdea}}).
 Before we build anything, run a quick health check on my machine and guide me in plain English:
-1. Check my operating system and whether Node.js (v20 or v22 LTS), npm, Git, and the GitHub CLI (\`gh\`) are installed and working.
-2. If anything is missing or outdated, give me the simplest copy-paste install command (or download link) and verify it after I install it.
+1. Check my operating system and whether Node.js (current LTS, Node 24+), npm, Git, and the GitHub CLI (\`gh\`) are installed and working.
+2. If anything is missing or outdated (for example, end-of-life Node 20), give me the simplest copy-paste install command (or download link) and verify it after I install it.
 3. Show me the exact folder path we are currently in so I know where my project lives on my computer.
 4. Give me a quick 3-line cheat sheet for opening the built-in Terminal tab here and running \`npx expo start\` later so I can scan the QR code on my phone with Expo Go.`,
       },
@@ -198,17 +218,17 @@ Before we build anything, run a quick health check on my machine and guide me in
       {
         id: 'c1-terminal',
         text: 'Opened the built-in Terminal panel (Terminal → New Terminal) and know Ctrl + C stops a running server',
-        why: 'Makes running local previews and seeing Expo QR codes effortless.',
+        why: 'Makes running local previews, Expo QR codes, and human-executed deploy commands effortless.',
       },
       {
         id: 'c1-tools',
-        text: 'Verified Node.js (LTS) and Git are installed on your computer',
+        text: 'Verified Node.js (current LTS) and Git are installed on your computer',
         why: 'The two free core tools required to run Expo locally and sync with GitHub.',
       },
       {
         id: 'c1-expogo',
         text: 'Downloaded the free Expo Go app on your iPhone or Android phone (same Wi-Fi as your laptop)',
-        why: 'Lets you preview your real mobile app on your phone within seconds.',
+        why: 'Lets you preview your mobile app quickly before graduating to Expo Development Builds.',
       },
     ],
   },
@@ -228,21 +248,21 @@ Before we build anything, run a quick health check on my machine and guide me in
         heading: 'What Git & GitHub Actually Are',
         paragraphs: [
           'Your app and website are stored as code—essentially a folder of text files. Git is the save-game system on your laptop that records snapshots ("commits") of those files. GitHub is the cloud vault where those snapshots live safely online.',
-          'Create a free account at github.com and connect your AI coding agent to it. Once connected, you can simply tell your agent to save checkpoints, create branches, and open Pull Requests on your behalf.',
+          'Create a free account at github.com and connect your AI coding agent to it. Once connected, your agent can prepare clean branches and Pull Requests while you review and approve every merge.',
         ],
       },
       {
         heading: 'The Golden Habit: Commit Every Working Milestone',
         paragraphs: [
-          'Every time a feature works—even something small like a login screen—tell your agent to commit and push it to GitHub. If your next prompt sends the agent down a rabbit hole, you can revert to your last working snapshot in five seconds.',
+          'Every time a feature works—even something small like a login screen—commit and push it to GitHub. If your next prompt sends the agent down a rabbit hole, you can revert to your last working snapshot in five seconds.',
         ],
       },
     ],
     risks: [
       {
-        title: 'Trap: Accidentally uploading passwords or API keys to GitHub',
+        title: 'Trap: Accidentally uploading passwords, API keys, or real database dumps to GitHub',
         detail:
-          'Even in a private repository, committing secret keys (.env files) is a major security habit to break early. Bots scan public repos within seconds and steal exposed keys. Always configure .gitignore on day one.',
+          'Even in a private repository, committing secret keys (.env files) or database dumps copied from real data is a severe security risk—pruning rows is NOT sanitizing them. Always configure .gitignore on day one and use strictly made-up identities (example.com addresses) for any seed data.',
       },
       {
         title: 'Trap: Skipping commits while "in the zone"',
@@ -258,15 +278,15 @@ Before we build anything, run a quick health check on my machine and guide me in
         template: `Walk me step-by-step through setting up Git and GitHub for "{{appName}}":
 1. Check if Git and the GitHub CLI (\`gh\`) are installed and authenticated on my computer. If not, guide me through installing and logging in.
 2. Initialize a new Git repository in this folder with \`main\` as the default branch.
-3. Create a strict \`.gitignore\` file for an Expo (React Native + Web) and Supabase project so \`.env\`, \`.env.*\`, \`node_modules/\`, and build artifacts can NEVER be committed.
-4. Create a new PRIVATE repository on my GitHub account named \`{{appNameSlug}}\` and push our initial commit.
+3. Create a strict \`.gitignore\` file for an Expo (React Native + Web) and Supabase project so \`.env\`, \`.env.*\`, \`*.sql.dump\`, \`node_modules/\`, and build artifacts can NEVER be committed.
+4. Give me the exact command (or run with my approval) to create a new PRIVATE repository on my GitHub account named \`{{appNameSlug}}\` and push our initial commit.
 5. Verify that \`git status\` is clean and show me the URL of my new repo.`,
       },
     ],
     checklist: [
       {
         id: 'c1-account',
-        text: 'Created a free GitHub account and logged in via your agent or terminal',
+        text: 'Created a free GitHub account and logged in via your terminal (`gh auth login`)',
         why: 'Every hosting, build, and CI tool connects directly to GitHub.',
       },
       {
@@ -276,8 +296,8 @@ Before we build anything, run a quick health check on my machine and guide me in
       },
       {
         id: 'c1-gitignore',
-        text: 'Confirmed .gitignore blocks .env files, secrets, and node_modules',
-        why: 'Prevents accidental API key leaks from day one.',
+        text: 'Confirmed .gitignore blocks .env files, secrets, DB dumps, and node_modules',
+        why: 'Prevents accidental API key or user-data leaks from day one.',
       },
     ],
   },
@@ -289,45 +309,55 @@ Before we build anything, run a quick health check on my machine and guide me in
     title: 'Write Your PRD & Guardrails Before Any Code',
     subtitle:
       'Two simple markdown files—PRODUCT.md and AGENTS.md—turn any AI agent from an unpredictable freelancer into a disciplined engineering team.',
-    readTime: '4 min read',
+    readTime: '5 min read',
     pmPrinciple:
-      'You would never let an engineering team build for two weeks without a PRD and coding standards. Writing PRODUCT.md and AGENTS.md takes 10 minutes and prevents 80% of AI hallucinations and rework.',
+      'You would never let an engineering team build for two weeks without a PRD and coding standards. Writing PRODUCT.md and AGENTS.md takes 10 minutes and prevents most AI hallucinations, fabricated metadata, and wasted rework.',
     sections: [
       {
         heading: 'The Two Files That Keep Every Agent Aligned',
         paragraphs: [
           'PRODUCT.md is your living Product Requirements Document (PRD). It describes who the app is for, the single core problem it solves, and the first 3–5 milestones in plain English.',
-          'AGENTS.md is your team charter—the open standard recognized across modern AI coding agents (with a one-line pointer in CLAUDE.md for full compatibility). It encodes your non-negotiable Program Manager rules: always plan before coding, enforce database security, keep mobile and web working together, never commit secrets, and run automated checks before claiming a task is done.',
+          'AGENTS.md is your team charter—the open standard recognized across modern AI coding agents (plus tool-specific pointers for your chosen agent). It encodes your non-negotiable Program Manager rules: plan before coding, ground truth over fabrication, humans execute irreversible actions, every bug fix gets a regression test, and tests must never silently skip.',
+        ],
+      },
+      {
+        heading: 'Four Battle-Tested Rules Every AGENTS.md Needs',
+        paragraphs: [
+          '1. Ground Truth, Not Fabrication: Agents love inventing plausible timestamps, commit SHAs, version numbers, and "verified" claims. Require them to read real values from the clock, Git, and actual test runs—and faithfully report anything skipped, failed, or unverified.',
+          '2. Humans Run Irreversible & Privileged Actions: Agents propose and prepare exact commands one step at a time; YOU run deploys, staging/production database migrations, store submissions, and production promotions—and paste the output back. This also keeps production credentials completely out of your agent\'s context.',
+          '3. Every Bug Fix Gets a Regression Test (and Whole-Class Audit): Require a test that fails before the fix and passes after (and for UI bugs, an end-to-end flow such as Maestro). When a bug is found once, audit the codebase for the entire class of that bug before calling it fixed.',
+          '4. No Silent Skipping: Never allow flags like `--passWithNoTests` or environment checks that quietly skip security/database tests while still printing green.',
         ],
       },
     ],
     risks: [
       {
-        title: 'Trap: Asking AI to "build the whole app" in one prompt',
+        title: 'Trap: Fabricated metadata quietly breaking tooling',
         detail:
-          'Giant prompts produce sprawling, fragile code that looks impressive for 5 minutes and collapses as soon as you try to change anything. Scope your v1 to 3 core user flows and build them one milestone at a time.',
+          'When an AI agent guesses a migration timestamp or invents a version number instead of reading the real clock or repo state, it looks harmless in chat—but can silently break migration ordering between Staging and Production.',
       },
       {
-        title: 'Trap: Letting the agent skip verification',
+        title: 'Trap: Giving your AI agent production keys and deploy superpowers',
         detail:
-          'AI agents are eager to please and will happily say "Done!" even when TypeScript fails or a screen crashes. Putting explicit exit criteria inside AGENTS.md forces the agent to run checks before handing work back to you.',
+          'Apply least privilege to your agents just like human contractors: read-only access or separate dev credentials only, never production keys. Let the agent write the exact command and review your pasted output.',
       },
     ],
     prompts: [
       {
         id: 'p2-prd-agents',
-        label: 'Interview Me & Create PRODUCT.md + AGENTS.md',
-        whenToUse: 'Use this before scaffolding app screens so your agent has a clear spec and rulebook.',
-        template: `Before we write any application code for "{{appName}}" ({{appIdea}}), help me create our two foundational Program Management files in the root of this repository:
+        label: 'Interview Me & Create PRODUCT.md + Agent Rulebook',
+        whenToUse: 'Use this with {{agentName}} before scaffolding any app screens.',
+        template: `Before we write any application code for "{{appName}}" ({{appIdea}}), help me create our foundational Program Management files in the root of this repository:
 
-1. First, interview me with 5 concise questions (one message) about my target users, the 3 must-have v1 features, what is explicitly OUT of scope for v1, and whether users need accounts/login.
+1. First, interview me with 5 concise questions (in one message) about my target users, the 3 must-have v1 features, what is explicitly OUT of scope for v1, and whether users need accounts/login.
 2. After I answer, generate \`PRODUCT.md\` with a crisp vision, v1 scope, data entities in plain English, and numbered build milestones.
-3. Also generate \`AGENTS.md\` (plus a one-line \`CLAUDE.md\` pointing to \`AGENTS.md\`) with strict engineering guardrails for our Universal Expo Router (iOS, Android, Web) + Supabase + TypeScript stack:
-   - Always present a brief plan before editing files
-   - Never hardcode secrets or disable Supabase Row-Level Security (RLS)
-   - Keep all screens responsive across both Mobile and Web
-   - Work in feature branches and commit clean milestones
-   - Always run TypeScript type-checking and tests before marking any task complete.`,
+3. Also generate {{agentRuleFile}} with these non-negotiable engineering guardrails for our Universal Expo Router (iOS, Android, Web) + Supabase + TypeScript stack:
+   - Plan before editing: present a brief plan and wait for approval.
+   - Ground truth only: never invent timestamps, commit SHAs, IDs, or metrics; report faithfully what was skipped, failed, or not verified.
+   - Humans execute irreversible actions: propose exact commands one step at a time for deploys, staging/prod DB changes, store submissions, and promotions; never ask for production secrets in chat.
+   - Every bug fix gets a regression test (fails before fix, passes after) and a whole-class audit across the repo.
+   - Tests must never silently skip (forbid \`--passWithNoTests\` or auto-skipping DB/security guards).
+   - Never hardcode secrets, never put secrets in \`EXPO_PUBLIC_*\`, and never weaken Supabase RLS.`,
       },
     ],
     checklist: [
@@ -338,13 +368,13 @@ Before we build anything, run a quick health check on my machine and guide me in
       },
       {
         id: 'c2-agents',
-        text: 'Created AGENTS.md (and CLAUDE.md pointer) with security, plan-first, and verification rules',
-        why: 'Guarantees any AI agent you open in this repo follows your exact standards.',
+        text: 'Created AGENTS.md (and any tool-specific pointer file) with ground-truth, human-approval, regression-test, and no-skip rules',
+        why: 'Prevents fabricated metadata, skipped test suites, and runaway privileged actions.',
       },
       {
         id: 'c2-commit',
         text: 'Committed PRODUCT.md and AGENTS.md to GitHub',
-        why: 'Locks in your baseline spec before code generation begins.',
+        why: 'Locks in your baseline spec and operating rules before code generation begins.',
       },
     ],
   },
@@ -355,10 +385,10 @@ Before we build anything, run a quick health check on my machine and guide me in
     shortTitle: 'Database, Logins & Security',
     title: 'Set Up Your Database Without Exposing User Data',
     subtitle:
-      'Virtually all apps store data and user accounts. You do not need to read raw SQL to keep user data safe—you need a human-readable Authorization Matrix, Row-Level Security, and tests proven non-vacuous through fault injection.',
-    readTime: '6 min read',
+      'You do not need to read raw SQL to keep user data safe—you need a human-readable Authorization Matrix, Row-Level Security, non-skipping tests proven through fault injection, and checks on what actually ships.',
+    readTime: '7 min read',
     pmPrinciple:
-      'AI agents love turning off security rules "just to make an error go away"—and they often write fake ("vacuous") tests that pass even when security is broken. Your AUTHORIZATION-MATRIX.md with unique IDs and fault-injected tests makes security readable for you and verifiable for your agents.',
+      'AI agents can weaken security rules "to make an error go away," write vacuous tests that always pass, or let tests quietly skip when a DB isn\'t connected. Your AUTHORIZATION-MATRIX.md with unique Rule IDs, unconditional test runners, and fault injection gives you real, verifiable security.',
     sections: [
       {
         heading: 'Choosing Your Backend: Supabase vs. Firebase',
@@ -370,8 +400,15 @@ Before we build anything, run a quick health check on my machine and guide me in
       {
         heading: 'Your Human-Readable Source of Truth: AUTHORIZATION-MATRIX.md',
         paragraphs: [
-          'As a Program Manager, you should not have to read 200 lines of raw SQL to verify who can see what. Instead, create a single file in your repo called AUTHORIZATION-MATRIX.md that lists every table, every user role (Anonymous, Logged-in Owner, Other User, Admin), and every allowed or denied action—each with a unique Rule ID (AUTH-01, AUTH-02, AUTH-03…).',
-          'That file becomes THE contract for your AI agents. Every single AUTH-xx line item must map 1-to-1 to an automated security test—and before you trust those tests, have your agent prove each test is NOT vacuous using fault injection: temporarily break the security rule, confirm that specific test FAILS (turns red), then restore the rule and confirm it PASSES (turns green).',
+          'As a Program Manager, you should not have to read 200 lines of raw SQL to verify who can see what. Instead, create a single file in your repo called AUTHORIZATION-MATRIX.md that lists every table, storage bucket, and RPC function, every user role (Anonymous, Logged-in Owner, Other User, Admin), and every allowed or denied action—each with a unique Rule ID (AUTH-01, AUTH-02, AUTH-03…).',
+          'Every AUTH-xx line item maps 1-to-1 to an automated security test running against a real database (never skipped in CI). Before trusting each test, have your agent run fault injection: temporarily break the exact policy, confirm that specific test FAILS (turns red), then restore the policy and confirm it PASSES (turns green).',
+        ],
+      },
+      {
+        heading: 'Check What You Actually Ship (Not Just the Repo)',
+        paragraphs: [
+          'Three Supabase specifics trip up even experienced builders: (1) Postgres SECURITY DEFINER functions and default views bypass RLS—use security_invoker views and prefer INVOKER functions; (2) Supabase Storage buckets need their own explicit policies; and (3) test the Admin role explicitly rather than assuming it inherits from the regular user role.',
+          'Before going live, also audit the shipped artifact and deployed Staging API: scan built web/app bundles for leaked secrets, confirm source maps are not publicly served, and run your authorization test suite directly against your deployed Staging endpoint—not only locally.',
         ],
       },
     ],
@@ -386,35 +423,36 @@ Before we build anything, run a quick health check on my machine and guide me in
       },
       {
         title: 'Example: What Your AUTHORIZATION-MATRIX.md Looks Like',
-        headers: ['Rule ID', 'Table', 'Actor / Role', 'Plain-English Rule (Allowed / Denied)'],
+        headers: ['Rule ID', 'Resource', 'Actor / Role', 'Plain-English Rule (Allowed / Denied)'],
         rows: [
-          ['AUTH-01', 'profiles', 'Anonymous (logged out)', 'DENY reading or writing any user profile.'],
-          ['AUTH-02', 'profiles', 'Logged-in Owner', 'ALLOW reading & updating ONLY their own profile row.'],
-          ['AUTH-03', 'projects', 'Other Logged-in User', 'DENY reading, editing, or deleting another user\'s private project.'],
-          ['AUTH-04', 'projects', 'Logged-in Owner', 'ALLOW full CRUD on projects where owner_id = auth.uid().'],
+          ['AUTH-01', 'profiles (table)', 'Anonymous (logged out)', 'DENY reading or writing any user profile.'],
+          ['AUTH-02', 'profiles (table)', 'Logged-in Owner', 'ALLOW reading & updating ONLY their own profile row.'],
+          ['AUTH-03', 'projects (table)', 'Other Logged-in User', 'DENY reading, editing, or deleting another user\'s private project.'],
+          ['AUTH-04', 'avatars (storage bucket)', 'Logged-in Owner', 'ALLOW uploading/deleting ONLY inside their own user_id/ folder.'],
+          ['AUTH-05', 'projects (table)', 'Admin Role', 'Explicitly test allowed admin operations (never assume inheritance).'],
         ],
       },
     ],
     risks: [
       {
-        title: 'Critical Security Risk: Missing Row-Level Security (RLS)',
+        title: 'Critical Security Risk: EXPO_PUBLIC_* variables are PUBLIC FOREVER',
         detail:
-          'Without RLS enabled on every Supabase table, anyone with your public app key could query or overwrite every other user\'s data. Always require your agent to enable RLS and map every policy directly to an ID in AUTHORIZATION-MATRIX.md.',
+          'Many beginners assume environment variables are private. In Expo, anything prefixed with EXPO_PUBLIC_* is compiled straight into your iOS, Android, and Web bundles where anyone can inspect it. Put ONLY public client config (like your Supabase URL and anon key) in EXPO_PUBLIC_*—NEVER service_role keys, Stripe secret keys, or AI API keys.',
       },
       {
-        title: 'Silent Killer: Vacuous AI Security Tests (Tests That Always Pass)',
+        title: 'Silent Killer #1: Vacuous Security Tests (Proved via Fault Injection)',
         detail:
-          'AI agents frequently write "vacuous" tests—mocking out the database, running with an admin key, or asserting nothing meaningful—so the test suite stays green even when security is completely broken. Fault injection (temporarily breaking each rule one by one to prove its test actually fails) catches fake tests 100% of the time.',
+          'AI agents often write tests that mock the database or run with an admin key so they stay green even if security is broken. Fault injection (temporarily weakening each rule one by one) proves each test can actually fail when that specific breach occurs.',
       },
       {
-        title: 'Trap: Making manual dashboard edits instead of SQL migration files',
+        title: 'Silent Killer #2: Tests That Quietly Skip Still Show Green',
         detail:
-          'If you click around in the Supabase dashboard to add columns, your Staging and Production databases will drift out of sync. Save every schema change as a SQL migration file inside supabase/migrations/ in GitHub.',
+          'Fault injection catches tests that cannot fail—it does NOT catch tests that never ran! Watch for suites that skip when a DB is unreachable, `--passWithNoTests`, or conditional guards. Require security tests to fail hard if the database is missing, run them against a real database in CI, and verify the total test count never silently drops.',
       },
       {
-        title: 'Trap: Using the secret service_role key inside your mobile/web app',
+        title: 'Trap: Committing sanitized/pruned dumps of real user data',
         detail:
-          'Only the public/anon key belongs in your frontend app. The service_role key bypasses all security and must NEVER touch your mobile or browser code.',
+          'Never commit database dumps or test fixtures copied from real production/staging data—pruning rows is not sanitizing them (tokens, metadata, and emails hide in other tables). All seed scripts must use 100% synthetic identities (e.g., alice@example.com).',
       },
     ],
     prompts: [
@@ -423,53 +461,50 @@ Before we build anything, run a quick health check on my machine and guide me in
         label: 'Design Schema, AUTHORIZATION-MATRIX.md & RLS Migrations',
         whenToUse: 'Run this after creating your free Supabase project (start with a Staging project first!).',
         template: `Based on \`PRODUCT.md\` for "{{appName}}", let's set up our Supabase backend and security contract cleanly:
-1. Propose our initial database tables and relationships in plain English before writing SQL.
-2. Create \`AUTHORIZATION-MATRIX.md\` in the repo root as THE human-readable source of truth for data access. Give EVERY rule a unique ID (\`AUTH-01\`, \`AUTH-02\`, etc.) covering Anonymous, Owner, Other Authenticated User, and Admin roles across SELECT, INSERT, UPDATE, and DELETE for every table.
+1. Propose our initial database tables, storage buckets, and relationships in plain English before writing SQL.
+2. Create \`AUTHORIZATION-MATRIX.md\` in the repo root as THE human-readable source of truth for data access. Give EVERY rule a unique ID (\`AUTH-01\`, \`AUTH-02\`, etc.) covering Anonymous, Owner, Other Authenticated User, and Admin roles across SELECT, INSERT, UPDATE, DELETE—including storage buckets and any SQL functions/views.
 3. Pause and let me review \`AUTHORIZATION-MATRIX.md\` in plain English before writing migrations.
-4. Once I approve, create version-controlled SQL migration files in \`supabase/migrations/\` that enable Row-Level Security (RLS) on EVERY table and comment each SQL policy with its matching \`AUTH-xx\` Rule ID.
-5. Create an \`.env.example\` showing only public client keys (never \`service_role\`) and guide me through setting up my local \`.env\` safely.`,
+4. Once I approve, create version-controlled SQL migration files in \`supabase/migrations/\` that:
+   - Enable Row-Level Security (RLS) on EVERY table and comment each policy with its \`AUTH-xx\` Rule ID
+   - Use \`security_invoker\` on views and avoid \`SECURITY DEFINER\` functions unless explicitly documented and justified
+   - Define explicit policies on all Storage buckets
+5. Create an \`.env.example\` showing only safe \`EXPO_PUBLIC_*\` client keys (with a comment warning never to put secrets in \`EXPO_PUBLIC_*\`) and synthetic-only seed data using \`example.com\` addresses.`,
       },
       {
         id: 'p3-audit',
-        label: 'Security Verification & Fault-Injection Audit Prompt',
-        whenToUse: 'Run this after migrations are applied—and re-run it whenever you add new tables or permissions!',
-        template: `Perform a strict, non-vacuous security verification of "{{appName}}" against \`AUTHORIZATION-MATRIX.md\`:
-1. Confirm EVERY single \`AUTH-xx\` line item in \`AUTHORIZATION-MATRIX.md\` has a dedicated automated test tagged with that exact \`AUTH-xx\` ID, running against real Supabase/Postgres RLS (NOT mocked clients and NOT using the \`service_role\` key to bypass RLS).
-2. Check for any tables or columns in \`supabase/migrations/\` that are missing from \`AUTHORIZATION-MATRIX.md\` or lack \`ENABLE ROW LEVEL SECURITY\`.
-3. **Fault-Injection Check (Anti-Vacuous Proof):** For EACH \`AUTH-xx\` test individually:
-   - Temporarily weaken or disable the exact RLS policy/rule it protects
-   - Run that specific test and confirm it FAILS (proving the test actually catches a real breach)
-   - Restore the policy and confirm the test PASSES again
-   - Make sure zero temporary fault-injection edits remain in the repo when finished.
-4. Scan the codebase to confirm zero hardcoded secrets, zero \`service_role\` keys in client code, and \`.env\` ignored by Git.
-5. Report back a clean table showing each \`AUTH-xx\` ID, Test Name, Fault-Injection Result (Failed When Broken -> Passed When Restored), and any gaps found.`,
+        label: 'Non-Vacuous Security, Fault-Injection & Shipped-Bundle Audit',
+        whenToUse: 'Run after applying migrations—and again against your deployed Staging environment before launch!',
+        template: `Perform a strict security verification of "{{appName}}" against \`AUTHORIZATION-MATRIX.md\`:
+1. Confirm EVERY \`AUTH-xx\` line item (including Storage buckets and Admin role checks) has a dedicated automated test tagged with that exact \`AUTH-xx\` ID, running unconditionally against a real Supabase/Postgres database (never mocked, never using \`service_role\` to bypass RLS, and failing hard—never skipping—if the DB is unavailable).
+2. Check \`supabase/migrations/\` for any table missing \`ENABLE ROW LEVEL SECURITY\`, any \`SECURITY DEFINER\` functions/views that could bypass RLS, or any table/bucket absent from \`AUTHORIZATION-MATRIX.md\`.
+3. **Fault-Injection Check:** For EACH \`AUTH-xx\` test individually:
+   - Temporarily weaken or disable the exact policy it protects
+   - Run that test and confirm it FAILS (proving the test can actually fail on that breach)
+   - Restore the policy and confirm it PASSES again (leaving zero fault-injection edits in the repo).
+4. **Shipped-Artifact Check:** Verify zero secrets exist in \`EXPO_PUBLIC_*\` or built web/app bundles, confirm source maps are not publicly served, confirm zero real DB dumps exist in Git, and give me the command to run these authorization tests against our deployed Staging API.
+5. Report back a clean table showing each \`AUTH-xx\` ID, Test Name, Exact Test Count Run (0 skipped), and Fault-Injection Result.`,
       },
     ],
     checklist: [
       {
-        id: 'c3-project',
-        text: 'Created your Supabase project and stored keys ONLY in local .env (never committed)',
-        why: 'Keeps credentials out of your codebase while letting your app connect.',
-      },
-      {
         id: 'c3-auth-matrix',
-        text: 'Created and personally reviewed AUTHORIZATION-MATRIX.md with unique Rule IDs (AUTH-01, AUTH-02, …)',
+        text: 'Created and personally reviewed AUTHORIZATION-MATRIX.md with unique Rule IDs (tables, storage buckets & admin role)',
         why: 'Gives you one plain-English security source of truth you can verify without reading SQL.',
       },
       {
         id: 'c3-migrations',
-        text: 'Saved all tables and RLS policies as SQL migration files in supabase/migrations/',
+        text: 'Saved all tables, RLS policies, and security_invoker views as SQL migrations in supabase/migrations/',
         why: 'Lets you reproduce the exact same secured database in Staging and Production.',
       },
       {
         id: 'c3-fault-injection',
-        text: 'Verified 1-to-1 automated tests for every AUTH-xx rule AND ran fault-injection checks proving none are vacuous',
-        why: 'Guarantees your security tests actually catch real breaches instead of silently passing on broken rules.',
+        text: 'Verified 1-to-1 unconditional tests for every AUTH-xx rule (0 skipped) AND ran fault injection proving each can fail',
+        why: 'Catches both vacuous tests that lie AND misconfigured test suites that quietly skip.',
       },
       {
-        id: 'c3-no-service-key',
-        text: 'Confirmed the secret service_role key is NOT used anywhere in the client app',
-        why: 'Anything bundled into a phone or web app can be inspected by users.',
+        id: 'c3-shipped-secrets',
+        text: 'Confirmed zero secrets in EXPO_PUBLIC_*, zero real DB dumps in Git, no public source maps, and tests run against deployed Staging',
+        why: 'Secures what actually ships to users, not just what sits in source files.',
       },
     ],
   },
@@ -489,52 +524,58 @@ Before we build anything, run a quick health check on my machine and guide me in
         heading: 'Why Universal Expo Router Is the Sweet Spot',
         paragraphs: [
           'Expo (built on React Native) gives you one folder of screens that compiles into a native iOS app, a native Android app, and a real web app. Expo Router uses clean file-based navigation so both you and your AI agent can tell at a glance where every screen lives.',
-          'During development, you can preview the web app instantly in your browser AND scan a QR code with the free Expo Go app on your physical iPhone or Android phone to feel the real app in your hand.',
+          'Start with Expo Go for quick Day-1 UI feedback on your phone—and plan to graduate to an Expo Development Build (expo-dev-client) as soon as you add native SDKs like RevenueCat, Sentry\'s native SDK, or maps. A Development Build is simply your own custom version of Expo Go compiled with your app\'s native packages.',
         ],
       },
       {
         heading: 'Build Feature by Feature (The PM Rhythm)',
         paragraphs: [
-          'Resist the temptation to generate every screen at once. Follow a strict milestone sequence: (1) App shell + responsive layout -> test on web & phone -> commit. (2) Login & protected routes -> test -> commit. (3) Core feature #1 -> test -> commit.',
+          'Resist the temptation to generate every screen at once. Follow a strict milestone sequence: (1) App shell + responsive layout -> test on web & phone -> commit. (2) Login & protected routes -> test -> commit. (3) Core feature #1 -> test -> commit. For every bug you find along the way, require a regression test that fails before the fix and passes after.',
         ],
       },
     ],
     risks: [
       {
-        title: 'Trap: Breaking Web while building Mobile (or vice versa)',
+        title: 'Critical Mobile Gotcha: expo-secure-store has a ~2 KB size limit',
         detail:
-          'Some mobile-only libraries crash on Web, and some browser APIs (like window.localStorage) crash on iOS/Android. For example, login tokens must use expo-secure-store on phones and browser storage on Web. Put that platform-safe wrapper in lib/supabase.ts once.',
+          'Supabase login session JWTs (especially with OAuth metadata) frequently exceed Expo SecureStore\'s ~2 KB value limit—causing logins to silently fail to persist! Follow Supabase\'s official Expo "LargeSecureStore" pattern: store an AES encryption key in expo-secure-store and the encrypted session payload in AsyncStorage on mobile (and safe browser storage on Web).',
+      },
+      {
+        title: 'Trap: Hitting the Expo Go wall without expecting it',
+        detail:
+          'Expo Go only bundles standard Expo packages. The moment you install RevenueCat, Sentry native, or maps, Expo Go will error—that is your normal cue to build an Expo Development Build (`eas build --profile development`) and keep moving.',
       },
       {
         title: 'Trap: Only testing on your laptop browser',
         detail:
-          'An app can look fine in Chrome and crash immediately on an iPhone due to keyboard overlap, safe-area notches, or native storage differences. Always test each milestone on a real phone too.',
+          'An app can look fine in Chrome and break immediately on an iPhone due to keyboard overlap, safe-area notches, or storage differences. Always verify each milestone on a real phone and desktop browser.',
       },
     ],
     prompts: [
       {
         id: 'p4-scaffold',
-        label: 'Scaffold Universal Expo Router + Supabase Auth Shell',
+        label: 'Scaffold Universal Expo Router + LargeSecureStore Auth Shell',
         whenToUse: 'Use this to build the clean, working foundation before adding custom features.',
         template: `Scaffold a clean, universal (iOS, Android, and Web) Expo Router + TypeScript app for "{{appName}}" connected to our Supabase backend:
 1. Present your folder structure plan first and wait for my approval.
-2. Create a platform-safe Supabase client in \`lib/supabase.ts\` that uses \`expo-secure-store\` on iOS/Android and safe browser storage on Web.
+2. Create a platform-safe Supabase client in \`lib/supabase.ts\` using Supabase's official \`LargeSecureStore\` pattern on iOS/Android (encryption key in \`expo-secure-store\`, encrypted session in AsyncStorage—avoiding SecureStore's ~2 KB limit) and safe browser storage on Web.
 3. Build a clean, minimal authentication flow (Sign Up, Sign In, Sign Out) with a protected route group so logged-out users are redirected to Sign In.
 4. Ensure layouts respect mobile safe areas AND look clean and centered on desktop web screens.
-5. Add graceful error states and offline handling so the app never crashes when network is unavailable.
-6. Run TypeScript type-checking and verify the web build exports cleanly, then show me how to preview on both my browser and my physical phone.`,
+5. Add graceful error boundaries and offline handling so the app never crashes when network is unavailable.
+6. Run TypeScript type-checking and verify the web build exports cleanly, then show me how to preview on both my browser and my physical phone (and note when we should switch from Expo Go to \`expo-dev-client\`).`,
       },
       {
         id: 'p4-feature',
-        label: 'Repeatable Milestone Prompt (Use for Every New Feature)',
-        whenToUse: 'Reuse this exact template every time you build the next feature from PRODUCT.md.',
-        template: `Let's build the next milestone from \`PRODUCT.md\` for "{{appName}}": [DESCRIBE ONE SMALL FEATURE HERE].
+        label: 'Repeatable Milestone Prompt (Use for Every New Feature or Bug Fix)',
+        whenToUse: 'Reuse this exact template every time you build the next feature or fix a bug.',
+        template: `Let's work on the next milestone from \`PRODUCT.md\` for "{{appName}}": [DESCRIBE ONE SMALL FEATURE OR BUG FIX HERE].
 
 Follow our PM operating rules from \`AGENTS.md\`:
 1. Start a new Git feature branch from \`staging\` (or \`main\` if staging isn't created yet).
-2. Present a short, plain-English plan listing which screens and database queries will change—wait for my approval.
-3. Implement the feature so it works cleanly on both Mobile and Web and respects Supabase RLS.
-4. Run TypeScript checks and tests, then give me a 3-bullet test checklist so I can verify it on my phone and browser before we commit.`,
+2. Present a short, plain-English plan listing which screens, database rules (\`AUTHORIZATION-MATRIX.md\`), and tests will change—wait for my approval.
+3. Implement the change cleanly across both Mobile and Web while respecting Supabase RLS.
+4. If this is a bug fix, write a regression test that fails before the fix and passes after (and audit the codebase for the same class of bug elsewhere).
+5. Run TypeScript checks and unconditional tests (report exact pass/fail/skip counts), then give me a 3-bullet test checklist for my phone and browser before we open a PR.`,
       },
     ],
     checklist: [
@@ -545,8 +586,8 @@ Follow our PM operating rules from \`AGENTS.md\`:
       },
       {
         id: 'c4-auth-storage',
-        text: 'Confirmed login tokens use expo-secure-store on mobile and work cleanly on web',
-        why: 'Never store auth tokens in unencrypted AsyncStorage on mobile devices.',
+        text: 'Confirmed mobile login sessions use the encrypted LargeSecureStore pattern (not raw ~2 KB SecureStore or plain AsyncStorage)',
+        why: 'Prevents silent login-persistence failures while keeping tokens encrypted on device.',
       },
       {
         id: 'c4-offline',
@@ -564,19 +605,27 @@ Follow our PM operating rules from \`AGENTS.md\`:
     id: 'devops',
     number: 6,
     phaseTag: 'Release Discipline',
-    shortTitle: 'Staging, Prod & Pull Requests',
-    title: 'Separate Staging and Production Like a Real Team',
+    shortTitle: 'Staging, PR Review Gate & Prod',
+    title: 'Replace Line-by-Line Code Review With a Real Release Gate',
     subtitle:
-      'Once real people use your app, never test changes on them. Run two parallel environments—Staging and Production—and move code cleanly via Pull Requests.',
-    readTime: '5 min read',
+      'Passing tests alone are NOT enough—an agent can pass every test and still break real data. Pair separate Staging & Production environments with an independent agent PR review, branch protection, and an explicit human "go."',
+    readTime: '6 min read',
     pmPrinciple:
-      'This single DevOps habit separates toy AI demos from real software. When Staging has its own app and its own database, you can test fearlessly without ever corrupting live user data.',
+      'What replaces reading every line of code yourself? Four interlocking gates: (1) an independent second agent reviewing the raw PR diff, (2) green CI on the exact commit with branch protection enabled, (3) an explicit human "go" one PR at a time, and (4) real-device Staging QA.',
     sections: [
       {
         heading: 'The Two-App, Two-Database Rule',
         paragraphs: [
-          'When you make changes to your app, you want a "Staging" environment where you (and friends or testers) can review everything before it goes live. That means you essentially run two versions of your app: Staging (pointed at a Staging Supabase project and test payment keys) and Production (pointed at your live Supabase project and real payment keys).',
-          'Code moves forward through Pull Requests (PRs) in GitHub: Feature Branch -> Pull Request -> Staging -> Test on real phone & browser -> Pull Request -> Production. Automated GitHub Actions run on every PR so broken code is caught before it ever merges.',
+          'When you make changes to your app, review them in a Staging environment pointed at a separate Staging Supabase project and test payment keys before anything reaches Production. Never share a database between Staging and Production.',
+          'Code moves forward strictly via Pull Requests: Feature Branch → Independent Review + Green CI → Staging → Real Phone & Browser QA → Explicit Human "Go" → Production.',
+        ],
+      },
+      {
+        heading: 'The Review Gate (How You Safely Stop Reading Every Line of Code)',
+        paragraphs: [
+          '1. Independent Reviewer on Every PR: Open a second agent (or a completely fresh session) and hand it ONLY the PR diff—do NOT feed it the writing agent\'s excuses or conclusions. Independent review catches real design flaws tests miss (like code that passes fake test fixtures but breaks on real production row shapes).',
+          '2. Verify Findings Before Redesigning: Reviewers can be wrong too. Have the author confirm each finding in the actual code before blindly rewriting working logic.',
+          '3. Branch Protection + Explicit Human "Go": Turn on GitHub Branch Protection with required status checks on both `staging` and `main` so nobody—human or agent—can bypass CI. Merge one PR at a time ONLY after CI is green on that exact commit and YOU explicitly say "go." Never automate "checks pass → auto-merge."',
         ],
       },
     ],
@@ -585,24 +634,44 @@ Follow our PM operating rules from \`AGENTS.md\`:
       {
         title: 'Critical Risk: Sharing one database between Staging and Production',
         detail:
-          'Never point your Staging or local dev app at your Production database. One accidental test script or AI schema change can wipe out real users\' data. Create two Supabase projects: {{appNameSlug}}-staging and {{appNameSlug}}-prod.',
+          'Never point your Staging or local dev app at your Production database. Create two Supabase projects: {{appNameSlug}}-staging and {{appNameSlug}}-prod, and ensure you—not your agent—run migrations against Staging and Production.',
+      },
+      {
+        title: 'Trap: Passing tests giving false confidence without an independent PR review',
+        detail:
+          'The same agent that wrote a buggy assumption will often write tests encoding that exact assumption. A fresh-context reviewer inspecting the raw diff catches logic errors, backward-compatibility breaks, and missing edge cases before merge.',
       },
       {
         title: 'Trap: Confusing which app is installed on your phone',
         detail:
-          'Configure dynamic app names and bundle IDs in app.config.ts (e.g., "{{appName}} Staging" vs. "{{appName}}") so you can install BOTH apps side-by-side on your phone and tell them apart at a glance!',
+          'Configure dynamic app names and bundle IDs in app.config.ts (e.g., "{{appName}} Staging" vs. "{{appName}}") so you can install BOTH apps side-by-side on your phone and tell them apart at a glance.',
       },
     ],
     prompts: [
       {
         id: 'p5-devops',
-        label: 'Set Up Branching, Dual Environments & GitHub Actions CI',
+        label: 'Set Up Dual Environments, GitHub Actions CI & Branch Protection',
         whenToUse: 'Run this once your core v1 features work locally and you are ready to onboard testers.',
         template: `Set up professional Staging vs. Production DevOps for "{{appName}}":
-1. Convert static Expo config into a dynamic \`app.config.ts\` that switches App Name, Bundle Identifier / Package Name, and Supabase environment variables based on \`APP_VARIANT\` (\`development\`, \`staging\`, \`production\`) so I can install Staging and Production side-by-side on my phone.
-2. Create a \`staging\` branch alongside \`main\` (production) and explain in plain English how we promote changes via Pull Requests.
-3. Add a GitHub Actions workflow (\`.github/workflows/pr-checks.yml\`) that automatically runs TypeScript type-checking, linting, tests, and a universal web export check on every Pull Request.
-4. Write a concise, plain-English \`RELEASE.md\` checklist documenting how to apply Supabase migrations to Staging first, verify everything, and promote to Production.`,
+1. Convert static Expo config into a dynamic \`app.config.ts\` that switches App Name, Bundle Identifier / Package Name, and environment variables based on \`APP_VARIANT\` (\`development\`, \`staging\`, \`production\`) so I can install Staging and Production side-by-side on my phone.
+2. Create a \`staging\` branch alongside \`main\` (production) and give me step-by-step instructions (or \`gh\` commands for me to run) to enable **GitHub Branch Protection** requiring passing status checks on both \`staging\` and \`main\`.
+3. Add a GitHub Actions workflow (\`.github/workflows/pr-checks.yml\`) that runs TypeScript type-checking, linting, unconditional tests (including real DB/RLS checks), and a universal web export check on every Pull Request.
+4. Write a concise \`RELEASE.md\` checklist that explicitly checks **backward compatibility** for older mobile app versions already in the stores, enforces the order \`database → server/web → OTA → store build\`, and notes which irreversible commands I run manually.`,
+      },
+      {
+        id: 'p5-pr-review',
+        label: 'Independent PR Review Prompt (Paste Into a Fresh Agent Session)',
+        whenToUse: 'Before merging any meaningful PR, open a brand-new chat (or a second agent) and paste this with the PR number.',
+        template: `Act as an independent senior security & systems reviewer for "{{appName}}".
+Review Pull Request #[PR_NUMBER] strictly from the actual Git diff and repository files—do NOT rely on the author's summary claims.
+
+Check specifically for:
+1. Logic or data-shape bugs that might pass unit test fixtures but fail on real production rows or edge cases.
+2. Security or RLS regressions against \`AUTHORIZATION-MATRIX.md\` (including \`EXPO_PUBLIC_*\` leaks or \`SECURITY DEFINER\` pitfalls).
+3. Backward compatibility: could this database or API change break older mobile app binaries still installed on users' phones?
+4. Test integrity: are any tests vacuous, mocked around real DB rules, or conditionally skipped?
+
+List concrete findings by severity (Blocker / Warning / Nit) with exact file & line references so we can verify each finding in code before deciding to merge.`,
       },
     ],
     checklist: [
@@ -612,19 +681,19 @@ Follow our PM operating rules from \`AGENTS.md\`:
         why: 'Guarantees testing and experiments can never touch real user data.',
       },
       {
+        id: 'c5-branch-protection',
+        text: 'Turned on GitHub Branch Protection with required CI status checks on both staging and main',
+        why: 'Ensures neither a human nor an agent can accidentally merge around failing checks.',
+      },
+      {
+        id: 'c5-review-gate',
+        text: 'Adopted the PR review gate: independent agent diff review + CI green on the exact commit + explicit human "go"',
+        why: 'Replaces reading every line of code yourself without relying blindly on tests alone.',
+      },
+      {
         id: 'c5-side-by-side',
-        text: 'Configured distinct app names/bundle IDs for Staging vs. Production in app.config.ts',
-        why: 'Lets you keep both your test app and live app installed on your phone at once.',
-      },
-      {
-        id: 'c5-ci',
-        text: 'Verified GitHub Actions automatically runs typecheck and tests on Pull Requests',
-        why: 'Automated quality gates are your eyes when you aren\'t reading code line-by-line.',
-      },
-      {
-        id: 'c5-release-doc',
-        text: 'Created RELEASE.md with a repeatable Staging -> Production checklist',
-        why: 'Removes guesswork every time you ship an update.',
+        text: 'Configured distinct app names/bundle IDs in app.config.ts and created RELEASE.md',
+        why: 'Lets you test Staging and Production side-by-side on your phone with a repeatable release order.',
       },
     ],
   },
@@ -632,91 +701,108 @@ Follow our PM operating rules from \`AGENTS.md\`:
     id: 'deploy',
     number: 7,
     phaseTag: 'Shipping',
-    shortTitle: 'App Stores, Web Hosting & OTA',
-    title: 'Ship to Web, iOS, and Android (Without Store Rejections)',
+    shortTitle: 'App Stores, Privacy Forms & OTA',
+    title: 'Ship to Web, iOS, and Android (And Pass Store Review)',
     subtitle:
-      'Deployment is the steepest learning curve—mostly because of Apple and Google accounts and review rules. Know the traps ahead of time and let your agent drive the config.',
-    readTime: '6 min read',
+      'Deployment is the steepest learning curve—mostly because of Apple and Google accounts, privacy declarations, and OTA nuances. Know the rules ahead of time and let your agent draft the paperwork.',
+    readTime: '7 min read',
     pmPrinciple:
-      'Treat Apple Developer and Google Play enrollment as long-lead program dependencies—start them weeks before you plan to launch, not the night before.',
+      'Treat Apple Developer enrollment, Google Play verification, and both stores\' Privacy / Data Safety forms as long-lead program dependencies—start them weeks before launch, not the night before.',
     sections: [
       {
-        heading: 'Accounts to Set Up Early',
+        heading: 'Accounts & Builds to Set Up Early',
         paragraphs: [
           'For Web: connect your GitHub repo to EAS Hosting or Vercel—every Pull Request gets a preview URL, and merging to main updates your live website automatically.',
-          'For Mobile (iOS & Android): Expo Application Services (EAS) builds your native iOS and Android binaries in the cloud and submits them to the stores. You will need three accounts: Expo (free to start), Apple Developer Program ($99/year), and Google Play Console ($25 one-time fee).',
+          'For Mobile (iOS & Android): Expo Application Services (EAS) builds your native binaries in the cloud and submits them to the stores. You will need Expo (free to start), Apple Developer Program ($99/year), and Google Play Console ($25 one-time fee). Remember: YOU run the final EAS production builds and store submissions using the commands your agent prepares.',
+        ],
+      },
+      {
+        heading: 'Store Privacy Forms (Not Just a Privacy Policy URL!)',
+        paragraphs: [
+          'Beyond hosting a Privacy Policy webpage, both Apple App Store Connect (App Privacy "nutrition label") and Google Play Console (Data Safety form) require you to accurately declare every type of data collected by your app AND every third-party SDK you include (Sentry, Firebase, PostHog, RevenueCat, Supabase, etc.).',
+          'Both humans and AI agents routinely under-declare—for instance, marking crash logs or analytics as "not linked to the user" when a user ID is actually attached. Every time you add a new SDK, update both store forms before releasing. On Google Play, also complete the Advertising ID declaration (SDKs like Firebase Analytics can pull in that permission automatically) and provide a public web URL for account deletion requests.',
         ],
       },
     ],
     tables: [
       {
-        title: 'Two Ways to Update Your Live Mobile App (Crucial Distinction)',
-        headers: ['Update Type', 'When to Use It', 'Store Review Needed?'],
+        title: 'Two Ways to Update Your Live Mobile App (Crucial Nuances)',
+        headers: ['Update Type', 'When to Use It', 'Store Review & Rollout Behavior'],
         rows: [
-          ['Over-the-Air (OTA) via eas update', 'UI tweaks, copy changes, bug fixes, and JavaScript/TypeScript logic.', 'No — ships directly to users in minutes!'],
-          ['Full Native Build via eas build', 'Adding camera, push notifications, FaceID, new native libraries, or upgrading Expo SDK.', 'Yes — submitted to TestFlight / App Store & Google Play.'],
+          [
+            'Over-the-Air (OTA) via eas update',
+            'UI tweaks, copy changes, JS/TS bug fixes (non-first-launch screens).',
+            'No store review — reaches ONLY builds with the exact same runtimeVersion, on their next app launch(es). Test on staging channel first!',
+          ],
+          [
+            'Full Native Build via eas build',
+            'Native SDKs (RevenueCat, Sentry native, camera, push), Expo SDK upgrades, OR fixes to first-launch onboarding/paywall screens.',
+            'Yes — cut a fresh build with the release code, test that exact binary on TestFlight / Internal Track, then submit & promote that exact build.',
+          ],
         ],
       },
     ],
     risks: [
       {
-        title: 'Guaranteed App Store Rejection #1: Missing "Delete Account" Button',
+        title: 'Very Common Store Rejection (Guideline 5.1.1(v)): Missing Account Deletion',
         detail:
-          'If your app lets users sign up for an account, Apple strictly requires an in-app "Delete Account" option in Settings that actually deletes their auth record and user data—not just a "email us to delete" link.',
+          'If users can create an account in your app, Apple frequently rejects submissions that lack an in-app "Delete Account" flow in Settings. Google Play requires account deletion too—AND requires a public web URL where users can request deletion even after uninstalling the app.',
       },
       {
-        title: 'Guaranteed App Store Rejection #2: Missing Privacy Policy & Permission Text',
+        title: 'Trap: Expecting OTA Updates to Fix First-Launch Screens or Old Binaries',
         detail:
-          'Both Apple and Google require a live Privacy Policy URL (super easy to include as a route on your universal web app!) and clear plain-English explanations for why you request camera, location, or notification permissions.',
+          'An OTA update applies on the user\'s next launch—so anything running on first launch (onboarding, initial paywall) executes the code baked into the binary! Never promote an old binary and rely on an OTA to patch it for new users; cut, test, and promote a fresh binary.',
       },
       {
-        title: 'Trap: Skipping TestFlight & Google Internal Testing',
+        title: 'Trap: Under-Declaring SDK Data Collection on Store Privacy Forms',
         detail:
-          'Always push a preview build to Apple TestFlight and Google Play Internal Testing first so you test the real compiled binary on real phones before submitting to public review.',
+          'If your app bundles Sentry, Firebase, analytics, or RevenueCat, those SDKs send device/usage data off the phone. Audit every single SDK before filling out App Store Connect → App Privacy and Google Play → Data Safety.',
       },
     ],
     prompts: [
       {
         id: 'p6-eas',
-        label: 'Configure EAS Build, OTA Updates & Web Hosting',
-        whenToUse: 'Use this when you are ready to ship your first Staging build to TestFlight, Android Internal Track, and Web.',
-        template: `Help me configure full universal deployment for "{{appName}}":
-1. Set up \`eas.json\` with three clear profiles: \`development\`, \`preview\` (pointing to Staging env for TestFlight / Android Internal Testing), and \`production\` (pointing to Production env for public stores).
-2. Configure Expo Updates (OTA) with separate \`preview\` and \`production\` update channels so we can ship instant JS/UI fixes safely.
-3. Set up web deployment (either EAS Hosting or Vercel—recommend the simplest option for our repo) with automatic Staging previews and Production deploys.
-4. Walk me step-by-step through connecting my Expo, Apple Developer, and Google Play accounts and running my first Staging preview build.`,
+        label: 'Configure EAS Builds, Runtime Versions, OTA Channels & Web Hosting',
+        whenToUse: 'Use this when ready to ship your first Staging preview build to TestFlight, Android Internal Track, and Web.',
+        template: `Help me configure universal deployment for "{{appName}}":
+1. Set up \`eas.json\` with \`development\` (for \`expo-dev-client\`), \`preview\` (Staging env for TestFlight / Android Internal Testing), and \`production\` (Production env for public stores) profiles.
+2. Configure Expo Updates (OTA) with explicit \`runtimeVersion\` policy and separate \`preview\` and \`production\` channels so we always test OTAs on staging before promoting.
+3. Set up web deployment (EAS Hosting or Vercel) with automatic Staging previews and Production deploys.
+4. Give me the exact commands—one step at a time—so I can connect my Expo, Apple Developer, and Google Play accounts and trigger my first Staging build myself.`,
       },
       {
         id: 'p6-compliance',
-        label: 'App Store & Play Store Pre-Submission Audit',
-        whenToUse: 'Run this before submitting to Apple App Store Connect or Google Play Console.',
-        template: `Audit "{{appName}}" against Apple App Store and Google Play review guidelines and fix any blockers:
-1. Ensure there is a working in-app "Delete Account" flow in Settings that securely deletes the user's Supabase auth account and cascades/cleans up their data.
-2. Add a clean \`/privacy\` policy page route to our universal app so we have a live Privacy Policy URL for store listings.
-3. Check app icons, splash screen, and native permission strings (\`Info.plist\` / \`AndroidManifest.xml\`) to confirm nothing unnecessary or placeholder-filled is left behind.
-4. Give me a plain-English launch checklist of the screenshots, demo tester login credentials, and metadata I need to paste into App Store Connect and Google Play Console.`,
+        label: 'App Store, Play Store & SDK Privacy Form Audit',
+        whenToUse: 'Run this before submitting to Apple App Store Connect or Google Play Console—and whenever you add a new SDK.',
+        template: `Audit "{{appName}}" for Apple App Store and Google Play submission readiness:
+1. Verify we have an in-app "Delete Account" flow in Settings (Apple Guideline 5.1.1(v)) AND a public web deletion request page (e.g., \`/delete-account\`) required by Google Play, plus a public \`/privacy\` policy page.
+2. **SDK Data Collection Audit:** Inspect \`package.json\` and native configs, list EVERY third-party SDK (Sentry, analytics, RevenueCat, Supabase, Firebase, etc.) and exactly what data each sends off the device, check whether any SDK pulls in the Android Advertising ID permission, and draft accurate answers for BOTH:
+   - Apple App Store Connect → App Privacy ("nutrition label")
+   - Google Play Console → Data Safety form
+3. Verify icons, splash screen, and native permission strings (\`Info.plist\` / \`AndroidManifest.xml\`) contain zero placeholders or unused permissions.
+4. Give me a plain-English launch checklist (screenshots, demo reviewer credentials, and commands I should run to cut and test the exact release binary before submitting).`,
       },
     ],
     checklist: [
       {
         id: 'c6-accounts',
         text: 'Enrolled in Expo, Apple Developer Program ($99/yr), and Google Play Console ($25 one-time)',
-        why: 'Identity verification can take several days—unblock these early.',
+        why: 'Identity verification can take days—unblock these well before launch.',
       },
       {
         id: 'c6-account-delete',
-        text: 'Built and tested an in-app "Delete Account" flow in Settings',
-        why: 'Apple automatically rejects apps with account creation that lack in-app deletion.',
+        text: 'Built and tested in-app Account Deletion AND published public /privacy and /delete-account web URLs',
+        why: 'Satisfies both Apple Guideline 5.1.1(v) and Google Play\'s web account-deletion requirement.',
       },
       {
-        id: 'c6-privacy',
-        text: 'Published a live Privacy Policy URL on your web domain',
-        why: 'Required by both Apple App Store Connect and Google Play Console.',
+        id: 'c6-privacy-forms',
+        text: 'Audited every SDK in the app and accurately completed App Store App Privacy + Play Data Safety (+ Advertising ID check)',
+        why: 'Prevents store compliance rejections and privacy mismatches when adding Sentry/analytics/payments.',
       },
       {
         id: 'c6-testflight',
-        text: 'Installed and tested the real Staging binary via TestFlight (iOS) / Internal Track (Android) AND Web',
-        why: 'Compiled store binaries behave differently from local Expo Go previews.',
+        text: 'Tested the exact fresh release binary on physical phones via TestFlight & Play Internal Track (not relying on an OTA patch)',
+        why: 'Compiled binaries and first-launch flows behave differently from local dev previews.',
       },
     ],
   },
@@ -727,16 +813,16 @@ Follow our PM operating rules from \`AGENTS.md\`:
     shortTitle: 'Payments (Stripe vs. App Stores)',
     title: 'Collect Payments Without Violating Store Rules',
     subtitle:
-      'Skip this step if your v1 is free. When you do charge users, picking the right payment rail for Web vs. Mobile saves you weeks of App Store rejection pain.',
+      'Skip this step if your v1 is free. When you do charge users, picking the right payment rail for Web vs. Mobile—and verifying purchases server-side—saves weeks of pain.',
     readTime: '4 min read',
     pmPrinciple:
-      'Don\'t drop a raw Stripe checkout inside an iPhone app for digital subscriptions—Apple will reject it. Match the payment rail to what you are selling and where the user buys it.',
+      'Don\'t drop a raw Stripe checkout inside an iPhone app for digital subscriptions. Match the payment rail to what you are selling and where the user buys it, and always validate entitlement status on the server.',
     sections: [
       {
         heading: 'The Simple Rule of Thumb',
         paragraphs: [
-          'If you are selling on the Web—or selling real-world physical goods or in-person services (like booking a ski lesson, buying gear, or paying an invoice)—use Stripe (or Square).',
-          'If you are selling digital features or subscriptions ("Pro Plan") inside an iOS or Android app, Apple and Google generally require native In-App Purchases (IAP). RevenueCat wraps Apple\'s and Google\'s notoriously tricky billing systems into one clean SDK that syncs cleanly with Stripe on the web.',
+          'If you are selling on the Web—or selling real-world physical goods or in-person services (like booking a guide, buying gear, or paying an invoice)—use Stripe (or Square).',
+          'If you are selling digital features or subscriptions ("Pro Plan") inside an iOS or Android app, Apple and Google generally require native In-App Purchases (IAP). RevenueCat wraps Apple\'s and Google\'s billing systems into one clean SDK that syncs cleanly with Stripe on the web. Note: because RevenueCat is a native SDK, test it using an Expo Development Build (`expo-dev-client`) or TestFlight—not Expo Go.',
         ],
       },
     ],
@@ -753,14 +839,14 @@ Follow our PM operating rules from \`AGENTS.md\`:
     ],
     risks: [
       {
-        title: 'Trap: Trusting the phone/browser to say "user is Pro"',
+        title: 'Trap: Trusting the phone or browser to say "user is Pro"',
         detail:
-          'Never update a user\'s paid subscription status directly from the mobile app or browser—tech-savvy users can spoof that. Always verify payment webhooks securely on the server (Supabase Edge Functions) before unlocking paid features.',
+          'Never update a user\'s paid subscription status directly from client code—tech-savvy users can spoof that. Always verify payment webhooks securely on the server (e.g., Supabase Edge Functions) before unlocking paid features.',
       },
       {
         title: 'Trap: Testing with live credit cards or live keys in Staging',
         detail:
-          'Always wire up Stripe Test Mode and Apple/Google Sandbox accounts in Staging first. Only add live keys in Production environment variables.',
+          'Always wire up Stripe Test Mode and Apple/Google Sandbox accounts in Staging first. Only add live secret keys in Production server environment variables—and update both Store Privacy forms once you add RevenueCat or Stripe SDKs.',
       },
     ],
     prompts: [
@@ -770,25 +856,26 @@ Follow our PM operating rules from \`AGENTS.md\`:
         whenToUse: 'Use this when you are ready to monetize (or skip for now if v1 is free!).',
         template: `I want to monetize "{{appName}}" by selling: [DESCRIBE WHAT YOU ARE SELLING — e.g., a $9/mo digital Pro subscription OR booking real-world services].
 
-1. Recommend whether we should use Stripe, RevenueCat (Apple/Google IAP), or both across Web, iOS, and Android so we stay 100% compliant with Apple and Google store policies.
-2. Design the architecture so subscription/payment status is updated ONLY via secure server-side webhooks (e.g., Supabase Edge Functions), never blindly trusted from the client app.
-3. Walk me through setting up Sandbox / Test Mode in our Staging environment first, and give me a step-by-step test plan to verify a purchase, a cancellation, and a "Restore Purchases" button.`,
+1. Recommend whether we should use Stripe, RevenueCat (Apple/Google IAP), or both across Web, iOS, and Android so we stay compliant with Apple and Google store policies.
+2. Design the architecture so subscription/payment status is updated ONLY via secure server-side webhooks (e.g., Supabase Edge Functions) and covered by \`AUTHORIZATION-MATRIX.md\` so clients cannot write their own subscription tier.
+3. Note any Expo Development Build (\`expo-dev-client\`) setup and Store Privacy form updates required for the payment SDK.
+4. Walk me through setting up Sandbox / Test Mode in our Staging environment first, and give me a test plan to verify a purchase, cancellation, and "Restore Purchases" button.`,
       },
     ],
     checklist: [
       {
         id: 'c7-compliant-rail',
         text: 'Confirmed your payment provider complies with Apple/Google digital vs. physical goods rules (or skipped if v1 is free)',
-        why: 'Avoids one of the most painful late-stage App Store rejections.',
+        why: 'Avoids painful late-stage App Store rejections.',
       },
       {
         id: 'c7-webhooks',
-        text: 'Verified paid status is verified server-side via webhooks (not trusted from the client)',
+        text: 'Verified paid status is updated server-side via webhooks and protected in AUTHORIZATION-MATRIX.md',
         why: 'Prevents tampering and keeps Web + iOS + Android subscriptions synced.',
       },
       {
         id: 'c7-sandbox',
-        text: 'Completed an end-to-end Sandbox/Test purchase and Restore Purchases check in Staging',
+        text: 'Completed an end-to-end Sandbox/Test purchase and Restore Purchases check on a real dev/staging build',
         why: 'Apple reviewers explicitly test both purchasing and restoring purchases.',
       },
     ],
@@ -796,26 +883,21 @@ Follow our PM operating rules from \`AGENTS.md\`:
   {
     id: 'launch-ops',
     number: 9,
-    phaseTag: 'Operations',
-    shortTitle: 'Monitoring, Costs & Daily Rhythm',
-    title: 'Keep Your App Healthy After Launch',
+    phaseTag: 'Launch Readiness',
+    shortTitle: 'Monitoring, Costs & Launch Check',
+    title: 'Put Safety Nets in Place Before Opening to Users',
     subtitle:
-      'Shipping v1 is day one. Put two lightweight safety nets in place—crash monitoring and spend alerts—and lock in a calm daily PM rhythm with your agents.',
+      'Put two lightweight safety nets in place—crash monitoring and hard spend caps—and run one final Go / No-Go verification before promoting to public Production.',
     readTime: '4 min read',
     pmPrinciple:
-      'Users almost never email you when an app crashes—they just close it. Automated crash alerts and hard billing caps let you sleep peacefully at night.',
+      'Users almost never email you when an app crashes—they just close it. Automated crash alerts, database backups, and hard billing caps let you sleep peacefully once real users arrive.',
     sections: [
       {
-        heading: 'Two Lightweight Safety Nets Before Going Public',
+        heading: 'Three Lightweight Safety Nets Before Going Public',
         paragraphs: [
-          '1. Crash & Error Monitoring (Sentry): Sentry\'s free tier plugs into Expo and Web in minutes and emails or Slacks you the exact screen and error whenever a real user hits a crash—which you can paste straight to your AI agent to fix.',
-          '2. Billing & Spend Caps: If your app uses any metered APIs (AI APIs, Maps, SMS, Supabase, cloud hosting), set hard monthly spending limits and email alerts before launching so a runaway loop or traffic spike can never trigger a surprise bill.',
-        ],
-      },
-      {
-        heading: 'Your Ongoing Daily PM Rhythm with AI Agents',
-        paragraphs: [
-          'As your app grows, protect your sanity with three simple habits: keep every change to one small feature per branch; ask a second agent (or a fresh chat) to review big Pull Requests; and the moment an agent starts looping on the same bug twice, stop, revert or commit what works, and start a fresh chat with a crisp brief.',
+          '1. Crash & Error Monitoring (Sentry): Sentry\'s free tier plugs into Expo (via Development/Store builds) and Web, alerting you with the exact screen and stack trace whenever a user hits a crash—which you can hand straight to your AI agent with a request for a regression test.',
+          '2. Billing & Spend Caps: On any metered service (AI APIs, Maps, SMS, Supabase, cloud hosting), set hard monthly spending limits and email alerts before launching so a runaway loop or traffic spike can never surprise your credit card.',
+          '3. Backups & Least-Privilege Credentials: Confirm Production Supabase backups are enabled, and double-check that production secrets live only in Production deployment settings—not on your laptop or in AI agent chats.',
         ],
       },
     ],
@@ -823,35 +905,35 @@ Follow our PM operating rules from \`AGENTS.md\`:
       {
         title: 'Trap: Uncapped AI or Cloud API Bills',
         detail:
-          'A single infinite loop bug calling an AI API or Maps API can burn hundreds of dollars overnight. Always set provider spending caps AND add rate limiting on any server endpoints your app calls.',
+          'A single infinite loop bug calling an AI API or Maps API can burn hundreds of dollars overnight. Always set provider spending caps AND add rate limiting on server endpoints your app calls.',
       },
       {
-        title: 'Trap: Staying in a confused, bloated AI chat session',
+        title: 'Trap: Forgetting to update Store Privacy forms after adding Sentry',
         detail:
-          'Long chat threads fill up with stale assumptions and old error messages. Starting a fresh session—pointing the agent to PRODUCT.md, AGENTS.md, and the exact file or Sentry error—fixes stuck bugs 10x faster.',
+          'Adding Sentry (or PostHog analytics) adds off-device telemetry—remember to update both Apple App Privacy and Google Play Data Safety declarations before submitting!',
       },
     ],
     prompts: [
       {
         id: 'p8-monitoring',
         label: 'Add Sentry Crash Tracking & Final Launch Readiness Check',
-        whenToUse: 'Run this right before promoting your app from Staging to Production for public users.',
+        whenToUse: 'Run this right before promoting v1 from Staging to Production for public users.',
         template: `Prepare "{{appName}}" for public Production launch:
-1. Integrate Sentry error and crash monitoring for both Mobile (Expo) and Web, tagged by environment (\`staging\` vs. \`production\`), and help me trigger one test error to verify alerts arrive.
+1. Integrate Sentry error and crash monitoring for both Mobile (Expo) and Web, tagged by environment (\`staging\` vs. \`production\`), with private source-map upload (confirming source maps are NOT publicly served), and help me trigger one test error in Staging.
 2. Audit any external API calls or Supabase Edge Functions for infinite-loop risks and add basic rate limiting where needed.
-3. Run a complete Launch Readiness Review across our repo:
-   - TypeScript & tests passing
-   - All Supabase tables protected by RLS
-   - Staging and Production keys strictly separated
-   - Privacy Policy & Delete Account flow verified
-4. Summarize our Go / No-Go launch status in plain English.`,
+3. Run a complete Launch Readiness Review across our repo and deployed Staging environment:
+   - TypeScript, lint, and unconditional tests passing (report exact counts, 0 skipped)
+   - Every \`AUTH-xx\` rule verified against deployed Staging API
+   - Zero secrets in \`EXPO_PUBLIC_*\` or built bundles
+   - Privacy Policy, Account Deletion (in-app + web URL), and Store Privacy Forms updated for Sentry/SDKs
+4. Give me a plain-English Go / No-Go summary and the exact release commands for ME to run to promote to Production.`,
       },
     ],
     checklist: [
       {
         id: 'c8-sentry',
-        text: 'Wired up Sentry crash reporting and verified a test alert arrives',
-        why: 'You\'ll know about production crashes minutes after they happen—with the exact error to hand your agent.',
+        text: 'Wired up Sentry crash reporting (without exposing public source maps) and verified a test alert arrives',
+        why: 'You\'ll know about production crashes minutes after they happen—with exact errors to hand your agent.',
       },
       {
         id: 'c8-spend-caps',
@@ -865,8 +947,117 @@ Follow our PM operating rules from \`AGENTS.md\`:
       },
       {
         id: 'c8-ship',
-        text: 'Merged Staging -> Production via Pull Request and celebrated shipping your real app!',
-        why: 'You just managed an AI engineering team all the way to production.',
+        text: 'Promoted Staging → Production yourself after green CI and celebrated shipping v1!',
+        why: 'You just managed an AI engineering team all the way to a real production launch.',
+      },
+    ],
+  },
+  {
+    id: 'after-v1',
+    number: 10,
+    phaseTag: 'Operating at Scale',
+    shortTitle: 'After v1: Live Users & Parallel Agents',
+    title: 'Operating After v1: The Missing 10% Once Real Users Arrive',
+    subtitle:
+      'Once your app is live in the App Store and Play Store, the rules change. Master backward compatibility, OTA edge cases, feature flags, real issue tracking, and running multiple AI agents safely in parallel.',
+    readTime: '6 min read',
+    pmPrinciple:
+      'Shipping v1 is day one. Operating a live mobile app cleanly comes down to respecting old app binaries in the wild, shipping risky features dark behind kill switches, tracking "merged" separately from "shipped," and isolating parallel AI agents with git worktrees.',
+    sections: [
+      {
+        heading: '1. Old App Versions Live Forever (Backward Compatibility)',
+        paragraphs: [
+          'Unlike a website where everyone gets your latest code on refresh, you cannot force mobile users to update immediately. Every database and API change must keep working for older app versions already sitting on phones.',
+          'Always prefer additive changes: add the new column or function, keep the old one working, and remove the old one in a later cleanup once no supported version uses it. Follow one strict rollout order: database → server/web → OTA → store build, never the reverse.',
+        ],
+      },
+      {
+        heading: '2. Production OTA Rules (Beyond "Ships in Minutes")',
+        paragraphs: [
+          'Treat every OTA update like a real production release: publish to your staging channel and verify it on a real device first. Remember three hidden traps: (a) an OTA only reaches binaries with the exact matching runtimeVersion—mismatches silently receive nothing; (b) users receive the update on their next launch or two, so first-launch screens (onboarding, initial paywall) run binary code; and (c) data persisted on the phone (React Query caches, AsyncStorage, MMKV) survives an OTA—so version your cache keys whenever a data shape changes, or new code will render old cached shapes and crash.',
+        ],
+      },
+      {
+        heading: '3. Feature Flags as Kill Switches',
+        paragraphs: [
+          'Ship major new features "dark" behind a feature flag (PostHog, Statsig, LaunchDarkly, or a simple server config table). Turn the flag on for your own test account first, then roll out gradually. If something misbehaves in production, flipping the flag off is an instant kill switch—no emergency store build needed. Two rules: flags should always fail closed (default OFF if the flag service is unreachable), and document what each flag controls in its description.',
+        ],
+      },
+      {
+        heading: '4. Issue Tracking & a Real "Done" Lifecycle',
+        paragraphs: [
+          'PRODUCT.md milestones are great for v1, but once live, move work into GitHub Issues (your agents can read and update them via `gh`). Use a clear lifecycle: In Progress → Fix Pending (merged, not yet deployed) → Needs Validation (live on staging/prod) → Closed ONLY after verified where users actually are. Never confuse "merged" with "shipped," and keep one repeatable Release Checklist issue per release (iOS & Android device checks, crash-report check before promoting, store privacy form check).',
+        ],
+      },
+      {
+        heading: '5. Running Several AI Agents at Once',
+        paragraphs: [
+          'Once you are comfortable, you can run 2–3 agents on separate issues simultaneously—if you keep them isolated. Give each agent its own `git worktree` so they never collide in the same working folder, avoid `git stash` (it is shared across worktrees!), always push with an explicit refspec (`git push origin my-branch:refs/heads/my-branch` so a branch cut from `origin/staging` never accidentally pushes straight to `staging`), watch laptop RAM when running parallel test suites, and end every checkpoint with a 5-line handoff note (state, decisions, next steps) so fresh sessions pick up cleanly.',
+        ],
+      },
+    ],
+    tables: [
+      {
+        title: 'Post-v1 Operating Cheat Sheet',
+        headers: ['Practice', 'Golden Rule'],
+        rows: [
+          ['Schema & API Changes', 'Additive first; roll out strictly in order: database → server/web → OTA → store build.'],
+          ['Persisted Phone Caches', 'Bump cache key version whenever a persisted response shape changes across an OTA.'],
+          ['Feature Flags', 'Fail closed (OFF when unreachable) and document what each flag controls.'],
+          ['Issue Lifecycle', 'Merged ≠ Shipped. Close issues only after verifying in Staging/Production.'],
+          ['Parallel AI Agents', 'One git worktree per agent, never rely on git stash, push with explicit refspecs.'],
+        ],
+      },
+    ],
+    risks: [
+      {
+        title: 'Trap: Persisted phone cache crashing your app right after an OTA update',
+        detail:
+          'When you change a field name or data shape in an OTA, users\' phones still hold yesterday\'s cached JSON in React Query persistence or MMKV. Version your cache keys on any shape change so the new code cleanly ignores stale cached data.',
+      },
+      {
+        title: 'Trap: Bare `git push` from a branch cut off `origin/staging`',
+        detail:
+          'A branch created directly from `origin/staging` can inherit `staging` as its upstream—meaning a bare `git push` can accidentally push straight to `staging`! Always use explicit refspecs (`git push origin my-branch:refs/heads/my-branch`) and keep Branch Protection enabled.',
+      },
+      {
+        title: 'Trap: Staying in a long, tangled agent chat instead of handing off cleanly',
+        detail:
+          'When a thread gets long or loops twice on the same bug, have the agent write a 5-line handoff note (current state, key decisions, next step), commit what works, and start a fresh session.',
+      },
+    ],
+    prompts: [
+      {
+        id: 'p10-ops-setup',
+        label: 'Upgrade Repo for Post-v1 Operations (Flags, Release Template & Worktrees)',
+        whenToUse: 'Use this right after your v1 launch once real users are using the app.',
+        template: `Now that "{{appName}}" is live with real users, help me put post-v1 operating habits in place:
+1. Create a reusable GitHub Issue template (\`.github/ISSUE_TEMPLATE/release-checklist.md\`) covering: backward-compatibility check, additive DB migration order, Staging & Production device QA on iOS + Android + Web, Sentry crash-rate check before promoting, and Store Privacy form check if any SDK changed.
+2. Check our client persistence layer (React Query cache / AsyncStorage / MMKV) and add a versioned cache key so future OTA updates never crash on old persisted data shapes.
+3. Add a simple fail-closed Feature Flag helper (defaulting to OFF if unreachable) and document how we roll out new features to test accounts first.
+4. Add a short "Parallel Agents & Handoff" section to \`AGENTS.md\` covering \`git worktree\` isolation, avoiding shared \`git stash\`, explicit \`git push origin <branch>:refs/heads/<branch>\` refspecs, and writing concise handoff notes at checkpoints.`,
+      },
+    ],
+    checklist: [
+      {
+        id: 'c10-compat',
+        text: 'Confirmed every post-v1 schema/API change is backward compatible for older store binaries and follows DB → server → OTA → store order',
+        why: 'Old mobile binaries stay installed on real phones for months.',
+      },
+      {
+        id: 'c10-cache-ver',
+        text: 'Versioned persisted client caches and verified OTA runtimeVersion & staging-channel testing',
+        why: 'Prevents stale phone data or mismatched runtime versions from breaking live updates.',
+      },
+      {
+        id: 'c10-flags-issues',
+        text: 'Set up fail-closed feature flags and a GitHub Issues lifecycle (In Progress → Fix Pending → Needs Validation → Closed)',
+        why: 'Gives you instant kill switches and ensures nobody mistakes "merged" for "shipped."',
+      },
+      {
+        id: 'c10-parallel',
+        text: 'Documented git worktrees, explicit push refspecs, and handoff notes for running multiple agents safely',
+        why: 'Lets you scale your AI engineering team cleanly without branch collisions.',
       },
     ],
   },

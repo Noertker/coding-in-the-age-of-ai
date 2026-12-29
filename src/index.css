@@ -147,6 +147,14 @@ button {
   margin: 0;
 }
 
+.version-stamp {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
 /* Progress Widget */
 .progress-box {
   padding: 12px 20px;
@@ -307,12 +315,24 @@ button {
 }
 
 .sidebar-footer {
-  padding: 14px 20px;
+  padding: 12px 16px;
   border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.storage-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.footer-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
 }
 
 .reset-btn {

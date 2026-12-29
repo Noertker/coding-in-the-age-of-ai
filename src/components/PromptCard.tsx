@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Send } from 'lucide-react';
+import { AGENT_RULE_FILES } from '../data/courseSteps';
 import { AgentPrompt, ProjectProfile } from '../types';
 
 interface PromptCardProps {
@@ -24,12 +25,17 @@ export function renderPromptText(template: string, profile: ProjectProfile): str
     profile.appIdea.trim() ||
     '[describe your app idea in 1–2 sentences]';
   const appNameSlug = slugify(profile.appName);
+  const agentName =
+    profile.agent === 'Any AI Coding Agent' ? 'your AI coding agent' : profile.agent;
+  const agentRuleFile =
+    AGENT_RULE_FILES[profile.agent] ?? AGENT_RULE_FILES['Any AI Coding Agent'];
 
   return template
     .replace(/\{\{appName\}\}/g, appName)
     .replace(/\{\{appIdea\}\}/g, appIdea)
     .replace(/\{\{appNameSlug\}\}/g, appNameSlug)
-    .replace(/\{\{agentName\}\}/g, profile.agent);
+    .replace(/\{\{agentName\}\}/g, agentName)
+    .replace(/\{\{agentRuleFile\}\}/g, agentRuleFile);
 }
 
 export const PromptCard: React.FC<PromptCardProps> = ({
@@ -40,6 +46,7 @@ export const PromptCard: React.FC<PromptCardProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const renderedText = renderPromptText(prompt.template, profile);
+  const renderedWhen = renderPromptText(prompt.whenToUse, profile);
 
   const handleCopy = async () => {
     try {
@@ -47,7 +54,6 @@ export const PromptCard: React.FC<PromptCardProps> = ({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback for restricted clipboard environments
       const textarea = document.createElement('textarea');
       textarea.value = renderedText;
       document.body.appendChild(textarea);
@@ -64,7 +70,7 @@ export const PromptCard: React.FC<PromptCardProps> = ({
       <div className="prompt-header">
         <div className="prompt-meta">
           <div className="prompt-label">{prompt.label}</div>
-          <div className="prompt-when">{prompt.whenToUse}</div>
+          <div className="prompt-when">{renderedWhen}</div>
         </div>
         <div className="prompt-actions">
           <button
